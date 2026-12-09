@@ -1,48 +1,79 @@
-# Hệ Thống Hỏi Đáp Trên Ảnh (VQA) Tiếng Việt - PaliGemma Fine-tuned
+# Vietnamese Visual Question Answering with PaliGemma
 
-## 📖 Giới thiệu
-Dự án này xây dựng một hệ thống Visual Question Answering (VQA) hỗ trợ giải đáp các câu hỏi tiếng Việt dựa trên nội dung hình ảnh. Hệ thống sử dụng mô hình nền tảng **PaliGemma** (`google/paligemma-3b-pt-224`). 
+Dự án fine-tune mô hình `google/paligemma-3b-pt-224` cho bài toán Visual Question Answering (VQA) tiếng Việt bằng LoRA. Repo gồm mã huấn luyện, đánh giá, giao diện Streamlit và LoRA adapter đã fine-tune.
 
-Để tối ưu hóa quá trình huấn luyện trên các thiết bị có tài nguyên giới hạn, dự án áp dụng kỹ thuật **LoRA** (Low-Rank Adaptation) kết hợp lượng tử hóa 4-bit (**BitsAndBytes**).
+## Cấu trúc
 
-## 🚀 Tính năng nổi bật
-- **Fine-tuning hiệu năng cao:** Ứng dụng PEFT/LoRA và QLoRA (4-bit) để huấn luyện mô hình 3 tỷ tham số mà không yêu cầu cấu hình phần cứng quá "khủng". Chỉnh sửa trọng số tập trung vào `q_proj` và `v_proj`.
-- **Đánh giá đa chiều:** Script đánh giá tự động tính toán các chỉ số quan trọng: VQA Accuracy, BLEU-4, ROUGE-L, và BERTScore.
-- **Giao diện thân thiện:** Cung cấp một Web App được xây dựng bằng Streamlit cho phép tải ảnh, nhập câu hỏi và theo dõi kết quả trực quan. Quản lý VRAM tự động để tránh tràn bộ nhớ GPU.
+```text
+src/
+  B2_model.py       Huấn luyện LoRA
+  Evalute_B2.py     Đánh giá trên tập test
+  app.py            Giao diện Streamlit
+  predict_B2.py     Hàm suy luận
+B2_finetuned_model/
+  adapter_model.safetensors
+  adapter_config.json
+  processor_config.json
+  tokenizer.json
+  tokenizer_config.json
+output/
+  result_B2.png     Ảnh kết quả mẫu
+```
 
-## 📁 Cấu trúc các file chính
-- `app.py`: Giao diện ứng dụng người dùng chạy bằng Streamlit.
-- `B2_model.py`: Script dùng để Load, Flatten Dataset, định nghĩa Data Collator và tiến hành Fine-tune mô hình.
-- `Evalute_B2.py`: Tập lệnh chạy mô hình trên tập Test để xuất các chỉ số độ đo (Accuracy, BLEU, ROUGE, BERTScore).
-- `Inference/predict_B2.py`: Cung cấp hàm `run_predict_B2` chịu trách nhiệm Load LoRA adapter để suy luận (inference) câu trả lời từ mô hình.
+`B2_finetuned_model` chứa LoRA adapter và tokenizer/processor, không chứa toàn bộ trọng số base model. Khi chạy, Transformers tải base model PaliGemma từ Hugging Face. Bạn cần đăng nhập Hugging Face và chấp nhận điều khoản truy cập model tại [google/paligemma-3b-pt-224](https://huggingface.co/google/paligemma-3b-pt-224).
 
-## 🛠️ Cài đặt & Yêu cầu hệ thống
-Bạn cần có môi trường Python và GPU hỗ trợ CUDA. Cài đặt các thư viện phụ thuộc bằng lệnh:
-```bash
+## Yêu cầu
+
+- Python và các thư viện PyTorch, Transformers, PEFT, Datasets, BitsAndBytes, Accelerate, Streamlit, Pillow, NLTK, `rouge-score`, `bert-score`, NumPy.
+- GPU NVIDIA hỗ trợ CUDA cho cấu hình huấn luyện/đánh giá 4-bit hiện tại.
+- Dataset train/validation/test. Dataset không được đính kèm trong repo.
+
+Cài PyTorch phù hợp với CUDA trên máy theo hướng dẫn tại [pytorch.org](https://pytorch.org/get-started/locally/), sau đó cài các thư viện còn lại:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install torch torchvision
 pip install transformers peft datasets bitsandbytes accelerate
-pip install streamlit pillow
-pip install nltk rouge_score bert_score
+pip install streamlit pillow nltk rouge_score bert_score numpy
+hf auth login
 ```
 
-## 🏃 Hướng dẫn sử dụng
+## Dữ liệu
 
-### 1. Huấn luyện mô hình (Training)
-Trước khi chạy, hãy đảm bảo bạn đã cấu hình đúng đường dẫn thư mục lưu ảnh và file `.json` chứa dataset (Train/Val) trong file huấn luyện.
-```bash
-python B2_model.py
-```
-*Mô hình và Processor sau khi fine-tune sẽ được lưu vào thư mục `B2_finetuned_model/`.*
+Các file JSON được kỳ vọng có dạng:
 
-### 2. Đánh giá mô hình (Evaluation)
-Để kiểm tra độ chính xác của mô hình trên tập Test:
-```bash
-python Evalute_B2.py
+```json
+[
+  {
+    "image_path": "images/example.jpg",
+    "questions": [
+      {"question": "Trong ảnh có gì?", "answer": "Một con mèo."}
+    ]
+  }
+]
 ```
 
-### 3. Khởi chạy Ứng dụng (Web App)
-Để mở giao diện người dùng, sử dụng lệnh:
-```bash
-streamlit run app.py
+Mỗi script hiện đang dùng các đường dẫn Windows được đặt trực tiếp trong phần cấu hình đầu file. Trước khi chạy trên máy khác, sửa các hằng đường dẫn trong script cho phù hợp với vị trí dataset và model trên máy đó:
+
+- `src/B2_model.py`: `TRAIN_JSON_PATH`, `VAL_JSON_PATH`, `IMAGE_DIR`, `OUTPUT_DIR`.
+- `src/Evalute_B2.py`: `LORA_ADAPTER_DIR`, `JSON_TEST_PATH`, `IMAGE_BASE_DIR`.
+- `src/app.py` và `src/predict_B2.py`: đường dẫn tới thư mục adapter.
+
+## Chạy
+
+Chạy lệnh từ thư mục gốc của repo:
+
+```powershell
+python src/B2_model.py
+python src/Evalute_B2.py
 ```
-Sau đó truy cập vào địa chỉ Local URL (thường là `http://localhost:8501`) hiện trên Terminal. Bạn có thể tải một tấm ảnh bất kỳ, gõ câu hỏi bằng tiếng Việt và nhấn **Chạy dự đoán**.
+
+Để mở giao diện:
+
+```powershell
+streamlit run src/app.py
+```
+
+Lưu ý: `src/app.py` hiện import `Inference.predict_B2`, trong khi thư mục `Inference` chưa có trong repo này. File `src/predict_B2.py` là helper suy luận đang có; cần cung cấp module `Inference` mà app đang tham chiếu hoặc cập nhật import nếu muốn chạy app độc lập từ bản clone này. Các script cũng cần được cập nhật đường dẫn trước khi chạy ngoài môi trường gốc.
