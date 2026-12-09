@@ -1,0 +1,15 @@
+# If you need a specific CUDA build, install torch/torchvision from
+# https://pytorch.org/get-started/locally/ before installing this file.
+torch
+torchvision
+transformers
+peft
+datasets
+bitsandbytes
+accelerate
+streamlit
+pillow
+nltk
+rouge-score
+bert-score
+numpy

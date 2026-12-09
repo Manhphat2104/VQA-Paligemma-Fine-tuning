@@ -34,9 +34,7 @@ Cài PyTorch phù hợp với CUDA trên máy theo hướng dẫn tại [pytorch
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install torch torchvision
-pip install transformers peft datasets bitsandbytes accelerate
-pip install streamlit pillow nltk rouge_score bert_score numpy
+python -m pip install -r requirements.txt
 hf auth login
 ```
 
