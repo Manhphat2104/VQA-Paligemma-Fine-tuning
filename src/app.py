@@ -7,10 +7,10 @@ from PIL import Image
 
 sys.path.append(os.path.abspath(os.path.dirname(__file__)))
 
-# Chỉ import hàm dự đoán cho model B2 - PaliGemma Fine-tuned
-from Inference.predict_B2 import run_predict_B2
+from predict_B2 import run_predict_B2
 
-B2_CHECKPOINT_DIR = r"D:\Code\Deep Learning\Endterm\B2_finetuned_model"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+B2_CHECKPOINT_DIR = os.path.join(REPO_ROOT, "B2_finetuned_model")
 
 # Cấu hình giao diện Streamlit
 st.set_page_config(page_title="Hệ Thống VQA Tiếng Việt", layout="wide")

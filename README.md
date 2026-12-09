@@ -53,11 +53,11 @@ Các file JSON được kỳ vọng có dạng:
 ]
 ```
 
-Mỗi script hiện đang dùng các đường dẫn Windows được đặt trực tiếp trong phần cấu hình đầu file. Trước khi chạy trên máy khác, sửa các hằng đường dẫn trong script cho phù hợp với vị trí dataset và model trên máy đó:
+Các script train/eval hiện có đường dẫn dataset được đặt trực tiếp trong phần cấu hình đầu file. Trước khi chạy trên máy khác, sửa các hằng đường dẫn cho phù hợp với vị trí dữ liệu:
 
 - `src/B2_model.py`: `TRAIN_JSON_PATH`, `VAL_JSON_PATH`, `IMAGE_DIR`, `OUTPUT_DIR`.
 - `src/Evalute_B2.py`: `LORA_ADAPTER_DIR`, `JSON_TEST_PATH`, `IMAGE_BASE_DIR`.
-- `src/app.py` và `src/predict_B2.py`: đường dẫn tới thư mục adapter.
+- `src/predict_B2.py`: đường dẫn adapter mặc định; app truyền đường dẫn tới adapter có trong repo.
 
 ## Chạy
 
@@ -74,4 +74,4 @@ python src/Evalute_B2.py
 streamlit run src/app.py
 ```
 
-Lưu ý: `src/app.py` hiện import `Inference.predict_B2`, trong khi thư mục `Inference` chưa có trong repo này. File `src/predict_B2.py` là helper suy luận đang có; cần cung cấp module `Inference` mà app đang tham chiếu hoặc cập nhật import nếu muốn chạy app độc lập từ bản clone này. Các script cũng cần được cập nhật đường dẫn trước khi chạy ngoài môi trường gốc.
+App import helper từ `src/predict_B2.py` và dùng adapter trong `B2_finetuned_model/`. Chạy lệnh từ thư mục gốc repo. Train/eval cần dataset riêng và các đường dẫn dataset trong script phải khớp với máy của bạn.
