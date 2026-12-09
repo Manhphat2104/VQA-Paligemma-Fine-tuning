@@ -5,6 +5,7 @@ __pycache__/
 # Môi trường ảo
 venv/
 env/
+.venv/
 
 # Cấu hình IDE / Notebook
 .vscode/
@@ -17,3 +18,6 @@ env/
 *.bin
 *.safetensors
 *.ckpt
+
+# Include this project's small fine-tuned LoRA adapter in the repository
+!B2_finetuned_model/adapter_model.safetensors
