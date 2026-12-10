@@ -1,14 +1,16 @@
-# If you need a specific CUDA build, install torch/torchvision from
-# https://pytorch.org/get-started/locally/ before installing this file.
-torch
-torchvision
+# CUDA 13.2 build for Windows/NVIDIA. Choose a different PyTorch wheel if your
+# OS or GPU differs: https://pytorch.org/get-started/locally/
+--extra-index-url https://download.pytorch.org/whl/cu132
+torch==2.15.0+cu132
+torchvision==0.29.2+cu132
 transformers
-peft
+peft==0.19.1
 datasets
 bitsandbytes
 accelerate
 streamlit
 pillow
+pyvi
 nltk
 rouge-score
 bert-score

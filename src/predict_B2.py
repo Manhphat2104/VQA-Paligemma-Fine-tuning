@@ -12,11 +12,15 @@ def run_predict_B2(image_path, question, finetuned_dir=r"D:\Code\Deep Learning\E
 
     base_model = PaliGemmaForConditionalGeneration.from_pretrained(
         "google/paligemma-3b-pt-224",
-        device_map="auto",
         torch_dtype=torch.bfloat16
     )
+    # Avoid Accelerate disk/CPU offload hooks here: PEFT's adapter loader
+    # cannot update the offload index for this PaliGemma embedding module.
+    base_model = base_model.to(device)
 
-    model = PeftModel.from_pretrained(base_model, finetuned_dir)
+    model = PeftModel.from_pretrained(
+        base_model, finetuned_dir, low_cpu_mem_usage=False
+    )
     model.eval()
     
    
